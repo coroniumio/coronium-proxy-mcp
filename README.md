@@ -55,7 +55,7 @@ Set the host's tool timeout above **180 seconds**: rotation, replacement and pay
 
 If the buyer specifically requests Stripe Link, use the [Coronium MPP buyer guide](https://www.coronium.io/blog/buy-a-mobile-proxy-with-stripe-mpp) for the HTTPS checkout. MCP can help find a plan. The buyer’s wallet handles approval and payment outside MCP. Keep the account API key in the checkout client’s secret store and the short-lived wallet credential out of MCP and chat. Ask the buyer to approve the exact merchant, rental and USD total from the MPP challenge.
 
-Stripe MPP sells only some plans: one line per order, 1, 7 or 30 days, without p0f or IPv6, from the stock this checkout can deliver. On 3 Dec 2026 that was the three US T-Mobile 5G plans (24 hours, 7 days, 30 days); every other plan answered `409 spt_stock_unavailable`. Stock changes, so the live answer decides: the first `POST /payment/mpp` without a payment header answers 402 with a price challenge when the plan is sold this way and 409 `spt_stock_unavailable` when it is not, and charges nothing either way. For any other plan use account credit, a saved card or x402.
+Stripe MPP sells only some plans: one line per order, 1, 7 or 30 days, without p0f or IPv6, from the stock this checkout can deliver. On 3 Dec 2026 that was the three US T-Mobile 5G plans (24 hours, 7 days, 30 days); every other plan in the catalog answered `409 spt_stock_unavailable`. Stock changes, so the live answer decides: the first `POST /payment/mpp` without a payment header answers 402 with a price challenge when the plan is sold this way and 409 `spt_stock_unavailable` when it is not, and charges nothing either way. For any other plan use account credit, a saved card or x402.
 
 ## Agents without a browser
 

@@ -232,6 +232,21 @@ test('context isolation: concurrent requests with different tokens never cross',
     for (const request of requests.filter(item => item.path === '/account')) assert(sessions.has(request.auth));
 });
 
+test('hosted list_tariffs never names the pool catalog, which neither /mcp nor /mcp/buyer registers', async () => {
+    for (const [path, token] of [['/mcp', grant()], ['/mcp/buyer', grant({resource: RES.buyer})], ['/mcp/buyer', API_TOKEN]]) {
+        const client = await connect(path, token);
+        try {
+            const tools = (await client.listTools()).tools;
+            assert(!tools.some(tool => tool.name === 'coronium_list_pool_tariffs'), path);
+            const tariffs = tools.find(tool => tool.name === 'coronium_list_tariffs');
+            assert(tariffs, path);
+            assert(!/list_pool_tariffs/.test(tariffs.description), path);
+        } finally {
+            await client.close();
+        }
+    }
+});
+
 test('a dashboard API token spends on /mcp/buyer as it does on REST, and never on /mcp', async () => {
     assert.deepEqual((await toolNames('/mcp/buyer', API_TOKEN)).sort(), [...buyerSpendingTools].sort());
     const directory = await toolNames('/mcp', API_TOKEN);
