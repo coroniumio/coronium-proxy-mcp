@@ -151,6 +151,7 @@ Run your own copy over HTTP with `npx -y -p coronium-proxy-mcp@2.4.4 coronium-pr
 ## Install from a listing
 
 [![coroniumio/coronium-proxy-mcp MCP server](https://glama.ai/mcp/servers/coroniumio/coronium-proxy-mcp/badges/score.svg)](https://glama.ai/mcp/servers/coroniumio/coronium-proxy-mcp)
+[![Coronium Mobile Proxies MCP connector](https://glama.ai/mcp/connectors/io.github.coroniumio/coronium-proxy-mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.coroniumio/coronium-proxy-mcp)
 
 - **Claude Code plugin** (hosted directory server, no money tools; sign in with your Coronium account in the browser, no token):
   ```
@@ -160,7 +161,7 @@ Run your own copy over HTTP with `npx -y -p coronium-proxy-mcp@2.4.4 coronium-pr
   Then run `/mcp`, select `plugin:coronium-mobile-proxies:coronium` and choose Authenticate. Details: [plugins/coronium-mobile-proxies](plugins/coronium-mobile-proxies#readme).
 - **Official MCP Registry**: `io.github.coroniumio/coronium-proxy-mcp` ([registry entry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.coroniumio/coronium-proxy-mcp)). Hosts that read the registry install the npm package `coronium-proxy-mcp` or connect to the hosted remote `https://api.coronium.io/mcp`.
 - **npm**: `npx -y coronium-proxy-mcp@2.4.4` with the environment shown under [Connect](#connect).
-- **Glama**: [glama.ai/mcp/servers/coroniumio/coronium-proxy-mcp](https://glama.ai/mcp/servers/coroniumio/coronium-proxy-mcp).
+- **Glama**: [glama.ai/mcp/servers/coroniumio/coronium-proxy-mcp](https://glama.ai/mcp/servers/coroniumio/coronium-proxy-mcp) (npm server) and [glama.ai/mcp/connectors/io.github.coroniumio/coronium-proxy-mcp](https://glama.ai/mcp/connectors/io.github.coroniumio/coronium-proxy-mcp) (hosted connector).
 
 ## Tool profiles
 
