@@ -1,4 +1,4 @@
-# API boundary (2.4.3; routes checked 2026-11-03)
+# API boundary (2.4.4; routes checked 2026-11-03, whitelist and usage limits 2026-12-03)
 
 This package calls the public Coronium customer API only. The default base is `https://api.coronium.io/api/v3`. Plan, country and stock reads need no token; everything else uses `Authorization: Bearer <token>`. Pool plan discovery reads the public catalog at `/api/v1/tariffs` on the same host and keeps only pool plan fields.
 
