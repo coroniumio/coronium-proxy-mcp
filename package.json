@@ -41,9 +41,9 @@
     "claude",
     "ai-assistant"
   ],
-  "author": "Coronium.io",
+  "author": "Coronium.io <hello@coronium.io> (https://www.coronium.io)",
   "license": "MIT",
-  "homepage": "https://github.com/coroniumio/coronium-proxy-mcp#readme",
+  "homepage": "https://www.coronium.io/for-ai-agents",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/coroniumio/coronium-proxy-mcp.git"
