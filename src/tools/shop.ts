@@ -1,6 +1,7 @@
 import {McpServer} from "@modelcontextprotocol/sdk/server/mcp.js";
 import {z} from "zod";
 import {api, type ApiObject} from "../api-client.js";
+import {config} from "../config.js";
 import {CoroniumError, invalidResponse} from "../errors.js";
 import {arrayResponse} from "../formatters.js";
 import {countrySchema, expectedTotalField, idSchema, paymentFields, registerTool, usdAmount} from "../tool.js";
@@ -204,7 +205,10 @@ function registerCatalogTools(server: McpServer): void {
         run: async () => ({countries: arrayResponse(await api.publicGet("/countries"), "Countries")}),
     });
     registerTool(server, "coronium_list_tariffs", {
-        description: "Read available dedicated proxy plans with stock, USD price, period in days, country, carrier and capabilities, optionally filtered by country and carrier. Stock is a snapshot and can change; several plans may share the same proxies. Use list_pool_tariffs for pay-per-GB plans.",
+        // Name the pool catalog only where this profile registers it (not directory or buyer): a
+        // description must not point at a tool the client cannot see (directory review, 3 Dec 2026).
+        description: "Read available dedicated proxy plans with stock, USD price, period in days, country, carrier and capabilities, optionally filtered by country and carrier. Stock is a snapshot and can change; several plans may share the same proxies."
+            + (config.profile === "directory" || config.profile === "buyer" ? "" : " Use coronium_list_pool_tariffs for pay-per-GB plans."),
         input: {country_code: countrySchema.optional(), carrier_id: idSchema.optional()}, routes: ["GET /tariffs/available"],
         run: async ({country_code, carrier_id}) => {
             const response = await api.publicGet("/tariffs/available");

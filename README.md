@@ -1,5 +1,7 @@
 # Coronium proxy MCP
 
+**Hosted connector (claude.ai, Claude apps, Cowork, Claude Code):** `https://api.coronium.io/mcp`, OAuth sign-in with your Coronium account, 22 tools, never spends. Setup in [Hosted server](#hosted-server). Privacy policy: https://www.coronium.io/privacy-policy. Terms: https://www.coronium.io/terms-and-conditions. Support: hello@coronium.io.
+
 A local **stdio MCP server** for customers of Coronium.io dedicated 4G/5G mobile proxies. Version 2.4.3. It lets an AI agent check balances, list owned proxies with ready-to-use HTTP and SOCKS5 URLs, test and rotate proxies, replace a proxy, download an OpenVPN profile, compare plans and live stock by country and carrier, quote a purchase or a renewal, and work with support tickets. If you turn spending on, it can also buy and renew from your account balance or a saved card, and move your own USDT or BTC into account credit, after you approve the exact total. Started without a token, it can open a new account for an agent (see [Agents without a browser](#agents-without-a-browser)).
 
 It talks only to the Coronium customer API at `https://api.coronium.io/api/v3` (plus the public plan catalog on the same host). It has no admin, server or reseller-management tools. The same tools are also run by Coronium as a [hosted server](#hosted-server) at `https://api.coronium.io/mcp`, for claude.ai, the Claude apps and Cowork, with sign-in through your Coronium account. Upgrading from 2.1.0 or 1.3.0? Read [Migration from 2.1.0](CHANGELOG.md#migration-from-210) or [Migration from 1.3.0](CHANGELOG.md#migration-from-130-and-the-unpublished-200) in the changelog (2.0.0 was never published to npm).
@@ -216,6 +218,7 @@ A `rotation_cooldown` error carries `retry_after_seconds`; wait that long. Anyon
 - Own crypto: `get_crypto_balance` returns the USDT (TRC-20) and BTC deposit addresses. After a deposit confirms, `convert_crypto_to_credit` moves it into USD account credit (one way; USDT at 1:1, BTC at the live BTC rate): first with `dry_run: true` to preview, then, after a yes, with `confirm: true` and a new `idempotency_key`. Then buy or renew with `funding_source: "account_credit"`. A confirmed BTC balance can also pay directly with `funding_source: "btc"`. `get_crypto_balance` is marked as a write, not a read: the backend creates a missing deposit wallet on that call. For a pure balance read use `get_balance`.
 - Want to try the service first? Buy one paid 1-day plan.
 - Refunds go back to the account balance.
+- Outside this MCP an agent can also pay over REST: Stripe MPP from the buyer's Stripe Link wallet (`POST https://api.coronium.io/api/v3/payment/mpp`, one eligible line per order) or x402 in USDC on Base from a wallet (`POST https://api.coronium.io/api/v3/x402/buy`, discovery and limits at https://api.coronium.io/.well-known/x402, guide https://dashboard.coronium.io/x402.md). This MCP never signs wallet payments and never holds wallet keys; the API key an x402 payment returns works here as `CORONIUM_API_TOKEN`.
 
 ### Buying, step by step (spending enabled)
 

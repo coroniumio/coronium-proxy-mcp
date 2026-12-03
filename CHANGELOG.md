@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2.4.4 - unreleased
 
+Directory-review fixes. No tool was added, removed or renamed; profile counts are unchanged (directory 22, buyer 15 or 20, read-only 32, full 60 or 69, plus `coronium_create_account` without a token).
+
+- `coronium_list_tariffs` names `coronium_list_pool_tariffs` only in the profiles that register it (full and read-only), not in directory or buyer.
+- README opens with the hosted connector, privacy policy, terms and support, and points to the REST Stripe MPP and x402 lanes (this MCP never signs wallet payments). `server.json` description no longer leads with "Buy" (100 characters, the registry limit).
 - Whitelist updates accept up to ten IP addresses or supported CIDR ranges on eligible lines. Usage accepts periods up to 366 days. Renewal quote guidance includes line warnings.
 
 ## 2.4.3 - 2026-11-03

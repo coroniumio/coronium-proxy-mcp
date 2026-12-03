@@ -2618,7 +2618,7 @@
     {
       "name": "coronium_list_tariffs",
       "title": "List tariffs",
-      "description": "Read available dedicated proxy plans with stock, USD price, period in days, country, carrier and capabilities, optionally filtered by country and carrier. Stock is a snapshot and can change; several plans may share the same proxies. Use list_pool_tariffs for pay-per-GB plans.",
+      "description": "Read available dedicated proxy plans with stock, USD price, period in days, country, carrier and capabilities, optionally filtered by country and carrier. Stock is a snapshot and can change; several plans may share the same proxies. Use coronium_list_pool_tariffs for pay-per-GB plans.",
       "inputSchema": {
         "type": "object",
         "properties": {
