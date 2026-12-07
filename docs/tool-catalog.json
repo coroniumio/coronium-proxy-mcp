@@ -1,5 +1,5 @@
 {
-  "version": "2.4.4",
+  "version": "2.4.5",
   "tools": [
     {
       "name": "coronium_apply_modem_settings",
@@ -1005,7 +1005,7 @@
     {
       "name": "coronium_create_account",
       "title": "Create account",
-      "description": "Create a new Coronium account for this agent, with no browser, then sign this MCP in to it. Only present while no API token or login is configured. Calls signup, signs in and issues a dashboard API token, which the rest of this session uses. Returns the API token once (for the hosted buyer server https://api.coronium.io/mcp/buyer with Authorization: Bearer, or REST) and the generated password once if none was given. The account starts empty: fund it (deposit USDT or BTC, convert to credit) and buy; nothing is included until paid. Use a real email the user controls; disposable and reserved domains are refused. Get the user's yes first.",
+      "description": "Create a new Coronium account for this agent, with no browser, then sign this MCP in to it. Only present while no API token or login is configured. Calls signup, signs in and issues a dashboard API token, which the rest of this session uses. Returns the API token once (for the hosted buyer server https://api.coronium.io/mcp/buyer with Authorization: Bearer, or REST) and the generated password once if none was given. The account starts empty: fund it (deposit USDT or BTC, convert to credit) and buy; nothing is included until paid. Use a real email the user controls; disposable and reserved domains are refused. Get the user's yes first. Relay the verification notice to the account holder as soon as the tool returns.",
       "inputSchema": {
         "type": "object",
         "properties": {

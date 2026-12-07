@@ -4,12 +4,15 @@ import {z} from "zod";
 import {api} from "../api-client.js";
 import {config} from "../config.js";
 import {currentContext} from "../context.js";
-import {CoroniumError} from "../errors.js";
+import {CoroniumError, recoveryHint} from "../errors.js";
 import {tokenStore} from "../token-store.js";
 import {registerTool} from "../tool.js";
 
 const BUYER_MCP_URL = "https://api.coronium.io/mcp/buyer";
 const SIGNUP_CODES: readonly [RegExp, string][] = [[/domain is not allowed/i, "email_domain_refused"], [/valid email/i, "invalid_email"]];
+
+const VERIFICATION_NOTICE = "If this address is new, check your inbox and spam folder for the Coronium verification email. Open the link yourself to verify your email address.";
+const TELL_USER = "Tell the user now: " + VERIFICATION_NOTICE;
 
 const FUNDING_STEPS: readonly string[] = [
     "coronium_get_crypto_balance: shows the USDT (TRC-20) and BTC deposit addresses.",
@@ -26,12 +29,11 @@ function signupError(error: unknown): never {
         recovery_hint: "No account was created. Use a different, real email address the user controls (disposable and reserved domains are refused)."});
 }
 
-// Signup answers ok for an address that already has an account (it never reveals one),
-// so a refused sign-in right after it means the address was taken with another password.
-function existingAccountError(error: unknown): never {
-    if (!(error instanceof CoroniumError) || error.details.status !== 401) throw error;
-    throw new CoroniumError({code: "account_exists", status: 401, message: "This email already has a Coronium account with a different password. Nothing was changed.",
-        suggested_action: "authenticate", recovery_hint: "If it is the user's account, create an API token at https://dashboard.coronium.io (Account, API Access) and set CORONIUM_API_TOKEN. Otherwise use another email."});
+// The signup response is private by design. A later sign-in refusal cannot identify who owns the address.
+function afterSignupError(error: unknown): never {
+    if (!(error instanceof CoroniumError)) throw error;
+    const recovery = recoveryHint(error.details);
+    throw new CoroniumError({...error.details, recovery_hint: TELL_USER + " " + recovery});
 }
 
 async function createAccount(email: string, name: string, purpose: string | undefined, suppliedPassword: string | undefined): Promise<Record<string, unknown>> {
@@ -40,10 +42,10 @@ async function createAccount(email: string, name: string, purpose: string | unde
     }
     const password = suppliedPassword ?? randomBytes(18).toString("base64url");
     await api.request("/signup", {method: "POST", public: true, body: {login: email, password, name, ...(purpose ? {purpose} : {})}}).catch(signupError);
-    const session = await api.request("/get-token", {method: "POST", public: true, readOnly: true, body: {login: email, password}}).catch(existingAccountError);
-    if (typeof session?.token !== "string" || !session.token) throw new CoroniumError({code: "invalid_response", message: "Sign-in after signup returned no token. The account exists; sign in at https://dashboard.coronium.io.", suggested_action: "contact_support"});
-    const issued = await api.request("/account/api-token", {v1: true, token: session.token});
-    if (typeof issued?.token !== "string" || !issued.token) throw new CoroniumError({code: "invalid_response", message: "The account exists but no API token was returned. Create one at https://dashboard.coronium.io (Account, API Access).", suggested_action: "contact_support"});
+    const session = await api.request("/get-token", {method: "POST", public: true, readOnly: true, body: {login: email, password}}).catch(afterSignupError);
+    if (typeof session?.token !== "string" || !session.token) throw new CoroniumError({code: "invalid_response", message: "Sign-in after signup returned no token.", recovery_hint: TELL_USER, suggested_action: "contact_support"});
+    const issued = await api.request("/account/api-token", {v1: true, token: session.token}).catch(afterSignupError);
+    if (typeof issued?.token !== "string" || !issued.token) throw new CoroniumError({code: "invalid_response", recovery_hint: TELL_USER, message: "No API token was returned. Create one at https://dashboard.coronium.io (Account, API Access).", suggested_action: "contact_support"});
     tokenStore.set(issued.token);
     return {
         account_email: email, created: true,
@@ -52,9 +54,9 @@ async function createAccount(email: string, name: string, purpose: string | unde
         token_storage: config.tokenEncryptionKey ? "encrypted_file" : "memory",
         shown_once: "api_token and generated_password are shown only in this result. Store them in a secret store now; never post them in chat logs or code.",
         hosted_mcp: {url: BUYER_MCP_URL, header: "Authorization: Bearer <api_token>", note: "With this header the hosted buyer server can buy for this account. Or set CORONIUM_API_TOKEN for this npm server, or call the REST API at https://api.coronium.io/api/v3 with the same header."},
-        verification: "A verification email was sent to this address. Nothing waits for it.",
+        verification: VERIFICATION_NOTICE,
         balance: "The account starts with no balance and no proxies; nothing is included until it is paid for.",
-        next_steps: FUNDING_STEPS,
+        next_steps: [TELL_USER, ...FUNDING_STEPS],
     };
 }
 
@@ -63,7 +65,7 @@ async function createAccount(email: string, name: string, purpose: string | unde
 function registerCreateAccount(server: McpServer): void {
     if (currentContext() || config.apiToken || config.login || tokenStore.get()) return;
     registerTool(server, "coronium_create_account", {
-        description: "Create a new Coronium account for this agent, with no browser, then sign this MCP in to it. Only present while no API token or login is configured. Calls signup, signs in and issues a dashboard API token, which the rest of this session uses. Returns the API token once (for the hosted buyer server https://api.coronium.io/mcp/buyer with Authorization: Bearer, or REST) and the generated password once if none was given. The account starts empty: fund it (deposit USDT or BTC, convert to credit) and buy; nothing is included until paid. Use a real email the user controls; disposable and reserved domains are refused. Get the user's yes first.",
+        description: "Create a new Coronium account for this agent, with no browser, then sign this MCP in to it. Only present while no API token or login is configured. Calls signup, signs in and issues a dashboard API token, which the rest of this session uses. Returns the API token once (for the hosted buyer server https://api.coronium.io/mcp/buyer with Authorization: Bearer, or REST) and the generated password once if none was given. The account starts empty: fund it (deposit USDT or BTC, convert to credit) and buy; nothing is included until paid. Use a real email the user controls; disposable and reserved domains are refused. Get the user's yes first. Relay the verification notice to the account holder as soon as the tool returns.",
         input: {email: z.string().email().max(255), name: z.string().min(1).max(100),
             purpose: z.string().max(500).optional().describe("What the proxies are for, in a sentence."),
             password: z.string().min(8).max(128).optional().describe("Omit to generate a strong one, returned once.")},

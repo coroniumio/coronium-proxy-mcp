@@ -1206,6 +1206,9 @@ test('2.4.1 create_account: signup, sign-in and API token, then the session uses
     signupBackend();
     const client = await withoutCredentials(() => connect());
     const created = data(await call('create_account', {email: 'Agent@Example.com', name: 'Fixture Agent', purpose: 'price monitoring'}, client));
+    assert.match(created.verification, /If this address is new, check your inbox and spam folder/);
+    assert.ok(created.next_steps[0].includes(created.verification));
+    assert.match(created.next_steps[0], /Tell the user now/);
     assert.deepEqual(last('/signup').body, {login: 'agent@example.com', password: created.generated_password, name: 'Fixture Agent', purpose: 'price monitoring'});
     assert.equal(last('/signup').headers.authorization, undefined);
     assert.deepEqual(last('/get-token').body, {login: 'agent@example.com', password: created.generated_password});
@@ -1230,8 +1233,12 @@ test('2.4.1 create_account: a refused domain and an existing address are clear e
     assert.match(refused.recovery_hint, /No account was created/);
     assert(!last('/get-token'));
     signupBackend({getToken: (_, res) => json(res, {error: 'Not authenticated'}, 401)});
-    const taken = error(await withoutCredentials(() => call('create_account', {email: 'taken@example.com', name: 'T', password: 'not-their-password'})), 'account_exists');
-    assert.match(taken.recovery_hint, /CORONIUM_API_TOKEN/);
+    const taken = error(await withoutCredentials(() => call('create_account', {email: 'taken@example.com', name: 'T', password: 'not-their-password'})), 'http_401');
+    assert.match(taken.recovery_hint, /If this address is new/);
+    assert.doesNotMatch(taken.message, /already has an account/);
+    signupBackend({getToken: (_, res) => json(res, {error: 'Enter the two-factor code', code: 'two_factor_required'}, 401)});
+    const twoFactor = error(await withoutCredentials(() => call('create_account', {email: 'taken@example.com', name: 'T'})), 'two_factor_required');
+    assert.match(twoFactor.recovery_hint, /Open the link yourself/);
     assert(!last('/api/v1/account/api-token'));
     assert.equal(tokenStore.get(), undefined);
     error(await withoutCredentials(() => call('create_account', {email: 'not-an-email', name: 'T'})));

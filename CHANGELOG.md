@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.4.5 - 2026-12-07
+
+The local account creation tool asks the agent to relay the email verification step before funding. Its sign-in errors preserve the server’s authentication result and give the same verification guidance.
+
 ## 2.4.4 - 2026-12-03
 
 Directory-review fixes. No tool was added, removed or renamed; profile counts are unchanged (directory 22, buyer 15 or 20, read-only 32, full 60 or 69, plus `coronium_create_account` without a token).
